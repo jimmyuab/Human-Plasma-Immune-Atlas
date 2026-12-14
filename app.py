@@ -157,6 +157,15 @@ _CHAPTER = {
 }
 
 
+def _ci_bars(ax, t, y, col):
+    # one errorbar call per row: newer matplotlib rejects a list of colours for the
+    # cap markers ("RGBA sequence should have length 3 or 4"), which crashed the
+    # forest plots on the Space while the older local install still accepted it
+    for o, lo, hi, yi, c in zip(t["OR"], t["OR_l95"], t["OR_u95"], y, col):
+        ax.errorbar([o], [yi], xerr=[[o - lo], [hi - o]], fmt="none", ecolor=c,
+                    lw=1.4, capsize=2.5)
+
+
 def _short_cat(name: str) -> str:
     s = str(name).strip()
     for code, short in _CHAPTER.items():
@@ -355,8 +364,7 @@ def run_gene(gene, fdr_only, top_n):
         fig2, ax = plt.subplots(figsize=(9.5, max(2.4, 0.42 * len(t) + 1.1)))
         y = np.arange(len(t))
         col = [RISK if o > 1 else PROT for o in t["OR"]]
-        ax.errorbar(t["OR"], y, xerr=[t["OR"] - t["OR_l95"], t["OR_u95"] - t["OR"]],
-                    fmt="none", ecolor=col, lw=1.4, capsize=2.5)
+        _ci_bars(ax, t, y, col)
         ax.scatter(t["OR"], y, s=52, c=col, edgecolors="black", linewidth=.6, zorder=3)
         ax.axvline(1, color="k", lw=.8, ls="--")
         lab = [f"{p[:46]}" + (f"  [H4={CO_KEY[(gene,c)]:.2f}]" if (gene, c) in CO_KEY else "")
@@ -420,8 +428,7 @@ def run_disease(label, fdr_only, top_n):
         fig2, ax = plt.subplots(figsize=(8.6, max(2.4, 0.4 * len(t) + 1.1)))
         y = np.arange(len(t))
         col = [RISK if o > 1 else PROT for o in t["OR"]]
-        ax.errorbar(t["OR"], y, xerr=[t["OR"] - t["OR_l95"], t["OR_u95"] - t["OR"]],
-                    fmt="none", ecolor=col, lw=1.4, capsize=2.5)
+        _ci_bars(ax, t, y, col)
         ax.scatter(t["OR"], y, s=52, c=col, edgecolors="black", linewidth=.6, zorder=3)
         ax.axvline(1, color="k", lw=.8, ls="--")
         lab = [f"{g}  ({c})" + (f"  [H4={CO_KEY[(g,code)]:.2f}]" if (g, code) in CO_KEY else "")
