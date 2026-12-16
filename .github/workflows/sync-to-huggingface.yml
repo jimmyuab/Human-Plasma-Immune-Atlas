@@ -1,7 +1,10 @@
 name: Sync to Hugging Face Space
 
-# Every push to main is mirrored to the Hugging Face Space, which then
-# rebuilds and restarts the app automatically.
+# Manual backup only. The Space is already updated directly by auto_sync.py on
+# the analysis PC (daily 20:00), which pushes the same commit to both GitHub and
+# Hugging Face. Running this on every push duplicated that work and failed each
+# time (most likely no HF_TOKEN repository secret), sending a failure email every night.
+# To use it: add the HF_TOKEN secret below, then Actions -> Run workflow.
 #
 # One-time setup:
 #   GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret
@@ -9,8 +12,6 @@ name: Sync to Hugging Face Space
 #     value : a Hugging Face token with WRITE role (https://huggingface.co/settings/tokens)
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
